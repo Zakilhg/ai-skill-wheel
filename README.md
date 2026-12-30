@@ -19,7 +19,3 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Built with
 
 Plain HTML, CSS and JavaScript in a single file. No frameworks.
-
-## Credits
-
-Made by Zakaria Lahgaz with help from Claude. The radial layout is inspired by [aiskilltree.xyz](https://aiskilltree.xyz/); the code, skills and steps are original. Hour figures are rough estimates.
