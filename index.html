@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI skill wheel</title>
+<meta name="claude:search" content="An animated AI skill tree drawn as a full-screen radial wheel on deep navy with orange accents. Ten coloured branches such as prompting, coding, agents and images hold forty skills, each with three practical steps and a free resource. Pulses run from a turning core to the spokes; choosing a branch spins the wheel and opens a side panel for ticking off steps. Also a learning roadmap or skill tracker.">
+<meta name="description" content="An animated AI skill tree: 40 skills, 120 practical steps and free resources, by Zakaria Lahgaz.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313233f'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23e8743b' stroke-width='4' stroke-dasharray='2.4 1.33'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f5f3ee'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#13233f;--ink:#f5f3ee;--soft:#b3c0d6;--rule:#34496f;--red:#f0a06b;--hot:#e8743b;--deep:#0d1a31;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+h1{white-space:nowrap;font-variant-numeric:lining-nums;font:700 40px/1.05 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0}h1 i{font-style:normal;color:inherit;font-weight:500}
+h2{font:700 32px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.025em;margin:0}h3{font-size:16px;font-weight:600;margin:0}p{margin:0}
+#stage{position:absolute;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%}
+.x{position:absolute;font:13px/1 var(--mono);color:#6f83a8;pointer-events:none}
+#labels button{position:absolute;left:0;top:0;padding:6px;white-space:nowrap;line-height:1.3;font-weight:600;font-size:14px;color:#f5f3ee;opacity:0;border-radius:6px;will-change:transform}
+#labels small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+#labels .on{color:var(--red)}
+.hud{position:absolute;z-index:2;transition:opacity .35s}
+#tabs{left:28px;top:28px;display:flex;gap:2px;padding:3px;background:#0d1a31;border-radius:10px}
+#tabs button{min-height:40px;padding:0 13px;border-radius:7px;color:var(--soft);font-weight:500;font-size:14px}
+#tabs [aria-pressed=true]{background:var(--ink);color:#13233f}
+#tools{right:28px;top:28px;display:flex;gap:8px}
+#tools button,.pill{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-weight:500;font-size:14px}
+kbd{font:12px var(--mono);color:var(--soft);margin-left:6px}
+#title{left:28px;bottom:28px;width:360px;display:grid;gap:12px}#title p{color:var(--soft)}#title #by{color:var(--red);font-weight:600;margin-top:-6px}
+#next{background:var(--hot);color:#0d1a31;border-radius:10px;padding:11px 16px;text-align:left;font-size:14px;line-height:1.4;transition:transform .2s}
+#next:hover{transform:translateY(-2px)}#next b{display:block;font-weight:600}
+#stats{right:28px;bottom:28px;display:flex;gap:26px;text-align:right}
+#stats div{font-size:13px;color:var(--soft)}#stats b{display:block;font:500 24px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;font-variant-numeric:lining-nums;color:var(--ink)}
+#tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:#13233f;font-size:13px;padding:5px 10px;border-radius:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
+aside{position:fixed;z-index:5;right:0;top:0;bottom:0;width:424px;background:#182c4e;border-left:1px solid var(--rule);transform:translateX(102%);visibility:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s;display:flex;flex-direction:column}
+.open aside{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.bar{display:flex;gap:8px;padding:20px 26px 12px}.bar button,.nav button{flex:none;width:44px;height:44px;border:1px solid var(--rule);border-radius:10px;font-size:17px}
+#q{flex:1;height:44px;font-size:16px;border:1px solid var(--rule);border-radius:10px;padding:0 14px;background:#13233f}
+#scroll{overflow-y:auto;padding:8px 26px 26px;flex:1}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.nav{display:flex;gap:6px}
+#blurb{color:var(--soft);margin:6px 0 14px}
+article{border-top:1px solid var(--rule);padding:16px 0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.top span{font:12px var(--mono);color:var(--soft);white-space:nowrap}
+.meter{height:7px;margin:9px 0 5px;background:repeating-linear-gradient(90deg,var(--c) 0 2px,transparent 2px 5px);opacity:.28;position:relative}
+.m{position:relative}.m .fill{position:absolute;inset:0 auto 0 0;height:7px;margin:0;opacity:1;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+label{display:flex;gap:12px;padding:9px 0;min-height:42px;cursor:pointer}
+label input{appearance:none;flex:none;width:21px;height:21px;margin:1px 0 0;border:1.5px solid #8fa0bd;border-radius:6px;cursor:pointer;transition:background .2s,transform .2s}
+label input:active{transform:scale(.8)}
+label input:checked{border-color:var(--c);background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5' fill='none' stroke='%230d1a31' stroke-width='2.4'/%3E%3C/svg%3E")}
+label:has(:checked){color:var(--soft)}
+#panel>article,#panel .hit{animation:in .5s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--i)*60ms + 80ms)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+a{color:var(--red);display:inline-block;padding:7px 0;text-underline-offset:3px}
+.hit{display:block;width:100%;text-align:left;border-bottom:1px solid var(--rule);padding:12px 0;font-weight:600}.hit small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--rule);padding-top:16px}#rf:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#code{flex:1 1 180px;height:44px;font-size:16px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:#13233f}#msg{width:100%}footer div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;color:var(--ink)}
+.still #panel *{animation:none!important}.still aside,.still .fill{transition:none!important}
+@media(min-width:1101px){.open #title,.open #stats,.open #tools{opacity:0;visibility:hidden}}
+@media(max-width:1100px){
+html{overflow-x:clip}body{overflow:hidden auto;height:auto;min-height:100%}#app{display:flex;flex-direction:column;gap:18px;padding:18px 16px 24px;min-height:100%}
+.hud,#stage{position:relative;inset:auto!important}.x{display:none}
+#title{order:0;width:auto}#title p{max-width:56ch}#tabs{order:1;flex-wrap:wrap;align-self:start}
+#stage{order:2;height:min(100vw,640px);margin-inline:-16px;overflow:hidden}#stats{order:3;justify-content:space-between;text-align:left}#tools{order:4}
+#labels button{font-size:13px}h1{font-size:clamp(34px,10.5vw,44px)}
+aside{top:auto;left:0;width:auto;height:72%;border:0;border-top:1px solid var(--rule);border-radius:18px 18px 0 0;transform:translateY(102%);box-shadow:0 -12px 40px #0002}
+.bar{padding:14px 16px 8px}#scroll{padding:8px 16px 24px}}
+</style></head><body><div id="app">
+<div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="labels" role="group" aria-label="Skill branches"></div><div id="tip"></div></div>
+<span class="x" style="left:8px;top:8px">+</span><span class="x" style="right:8px;top:8px">+</span><span class="x" style="left:8px;bottom:8px">+</span><span class="x" style="right:8px;bottom:8px">+</span>
+<div class="hud" id="tabs" role="group" aria-label="Learning path"></div>
+<div class="hud" id="tools"><button id="find">Search<kbd>/</kbd></button><button id="motion"></button></div>
+<div class="hud" id="title"><h1>AI Skill Wheel <i>2027</i></h1><p id="by">by Zakaria Lahgaz</p><p>Forty skills on ten branches. Choose a branch, finish its steps and watch the spokes light up.</p><button id="next"></button></div>
+<div class="hud" id="stats"></div>
+</div>
+<aside id="side" aria-label="Skills"><div class="bar"><input type="search" id="q" placeholder="Search skills and steps" aria-label="Search skills and steps"><button id="close" aria-label="Close panel">✕</button></div>
+<div id="scroll"><div id="panel"></div><footer><p>Hours are rough estimates. Progress is saved in this browser only.</p><div><button class="pill" id="copy">Copy my progress</button><button class="pill" id="restore">Restore progress</button><button class="pill" id="reset">Reset progress</button></div><form id="rf" hidden><input id="code" aria-label="Copied progress" placeholder="Paste copied progress"><button class="pill">Restore</button><p id="msg" role="status"></p></form></footer></div></aside>
+<script>{
+// branch: [name, colour, blurb, skills]; skill: [name, hours, steps, resource, url]
+const D=[
+["Basics","#ffd84d","How models work, and where they fail.",[
+["How language models work",6,["Explain tokens and context windows in your own words","Ask the same question five times and compare the answers","List three tasks where you would not trust a model"],"3Blue1Brown: neural networks","https://www.3blue1brown.com/topics/neural-networks"],
+["Choosing a model",5,["Run one real task on three different models","Score them on quality, speed and cost","Write down your default and your fallback"],"Hugging Face models","https://huggingface.co/models"],
+["Checking answers",7,["Trace every claim in one answer to a source","Catch and record a made-up fact","Build a short checklist you use each time"],"Elements of AI","https://www.elementsofai.com/"],
+["Privacy and data",4,["Read the data policy of the tool you use most","Remove personal details from a real document","Decide what you will never paste into a chat"],"NIST AI risk framework","https://www.nist.gov/itl/ai-risk-management-framework"]]],
+["Prompting","#ffae57","Get what you meant, not what you typed.",[
+["Clear instructions",6,["Rewrite a vague request with goal, audience and format","Add two examples and compare the results","Cut a long prompt in half without losing quality"],"Prompt Engineering Guide","https://www.promptingguide.ai/"],
+["Working with context",9,["Ask questions about a long document","Test what happens when key facts are missing","Write a reusable brief for a project"],"Claude documentation","https://platform.claude.com/docs"],
+["Structured output",8,["Get valid JSON for ten varied inputs","Validate the output against a schema","Handle one malformed reply gracefully"],"JSON Schema guide","https://json-schema.org/learn"],
+["Prompt testing",11,["Collect twenty real inputs with good answers","Compare two prompt versions on all of them","Keep a change log of what helped"],"Prompt Engineering Guide","https://www.promptingguide.ai/"]]],
+["Coding","#ff8a70","Build and ship software with an AI pair.",[
+["Your first small app",10,["Describe a one-screen tool and generate it","Fix two bugs by describing what you see","Put it online and send it to a friend"],"MDN: learn web development","https://developer.mozilla.org/en-US/docs/Learn_web_development"],
+["Version control",8,["Commit after each working change","Undo a bad AI edit using Git","Review a diff before accepting it"],"Pro Git book","https://git-scm.com/book/en/v2"],
+["Coding agents",13,["Write a project instructions file","Give an agent a task with a clear finish line","Have it plan first, then correct the plan"],"Claude Code docs","https://code.claude.com/docs"],
+["Tests and review",15,["Write a failing test before a fix","Automate one browser check","Review generated code for security holes"],"Playwright docs","https://playwright.dev/docs/intro"]]],
+["Agents","#ff84ad","Let models use tools and finish jobs.",[
+["Workflow automation",9,["Automate one weekly chore from start to end","Add an approval step before anything is sent","Log failures somewhere you will see them"],"n8n docs","https://docs.n8n.io/"],
+["Tool use",12,["Give a model one tool and watch it call it","Write a better tool description and retest","Return useful errors the model can recover from"],"Building effective agents","https://www.anthropic.com/engineering/building-effective-agents"],
+["Connecting with MCP",11,["Connect an existing MCP server","Build a small server with one tool","Limit it to the least access it needs"],"Model Context Protocol","https://modelcontextprotocol.io/"],
+["Multi-step agents",16,["Build an agent that plans, acts and checks","Set a budget and a stop condition","Measure success over twenty runs"],"Hugging Face agents course","https://huggingface.co/learn/agents-course"]]],
+["Images","#e59bff","Make pictures you can direct.",[
+["Image prompting",6,["Describe subject, light, lens and mood separately","Make one subject in five styles","Recreate the feel of a photo you took"],"Diffusers docs","https://huggingface.co/docs/diffusers"],
+["Editing and retouching",8,["Replace a background cleanly","Extend an image beyond its frame","Fix hands or text with a masked edit"],"GIMP tutorials","https://www.gimp.org/tutorials/"],
+["Node workflows",14,["Run a basic ComfyUI graph","Add pose or depth control","Save a graph others can reuse"],"ComfyUI docs","https://docs.comfy.org/"],
+["Consistent style",12,["Assemble a clean set of reference images","Keep one character stable over six scenes","Write a one-page style guide"],"Diffusers training","https://huggingface.co/docs/diffusers/training/overview"]]],
+["Video","#b3a6ff","From script to finished cut.",[
+["Storyboarding",6,["Break a 30-second idea into shots","Make one still for each shot","Mark camera moves and timing"],"Blender Studio","https://studio.blender.org/"],
+["Generating shots",12,["Animate a still image","Direct one camera move precisely","Match two shots so they cut together"],"Diffusers docs","https://huggingface.co/docs/diffusers"],
+["Editing",13,["Cut a sequence to a beat","Balance colour across clips","Add captions and export for two formats"],"FFmpeg docs","https://ffmpeg.org/documentation.html"],
+["Motion graphics",15,["Animate a title with easing","Build a looping explainer scene","Render motion from code"],"MDN: CSS animations","https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations"]]],
+["Audio","#8fbcff","Voices, music and clean sound.",[
+["Transcription",5,["Transcribe a recording and fix the names","Add speaker labels","Turn it into notes with timestamps"],"Whisper","https://github.com/openai/whisper"],
+["Voice work",8,["Generate a narration with natural pauses","Compare three voices for one script","Get written consent before cloning a voice"],"Hugging Face audio course","https://huggingface.co/learn/audio-course"],
+["Music",10,["Brief a track by tempo, mood and structure","Split a track into stems","Check the licence before you publish"],"Audacity manual","https://manual.audacityteam.org/"],
+["Voice assistants",14,["Chain speech, model and voice together","Measure the delay before it replies","Handle being interrupted"],"Hugging Face audio course","https://huggingface.co/learn/audio-course"]]],
+["3D & games","#6fd9ee","Worlds you can turn around and play.",[
+["3D assets",9,["Generate a model from one image","Clean its mesh in Blender","Export it at a sensible size"],"Blender manual","https://docs.blender.org/manual/en/latest/"],
+["Browser 3D",12,["Load a model into a web page","Light it with one main direction","Keep it smooth on a phone"],"three.js docs","https://threejs.org/docs/"],
+["A playable prototype",16,["Build one mechanic with placeholder art","Watch someone play without helping","Change the thing that confused them"],"Godot docs","https://docs.godotengine.org/en/stable/"],
+["Game characters",13,["Give a character a goal and a secret","Limit what it can say and do","Keep it useful when the model is offline"],"Godot docs","https://docs.godotengine.org/en/stable/"]]],
+["Models","#6fe3b4","Run, tune and understand your own.",[
+["Running locally",7,["Run a small open model on your machine","Compare two quantisation levels","Call it from a script"],"Ollama docs","https://docs.ollama.com/"],
+["Machine learning basics",15,["Train a classifier on a small dataset","Spot overfitting on a chart","Explain your metric to a non-expert"],"Google ML crash course","https://developers.google.com/machine-learning/crash-course"],
+["Search over documents",12,["Embed a folder of your own notes","Measure whether the right passage is found","Show sources with every answer"],"Sentence Transformers","https://sbert.net/"],
+["Fine-tuning",16,["Prepare a few hundred clean examples","Tune a small model with LoRA","Prove it beats a good prompt"],"PEFT docs","https://huggingface.co/docs/peft"]]],
+["Work","#c5e86c","Use it well, safely and with other people.",[
+["Research",7,["Compare five sources on one question","Separate evidence from opinion","Write a one-page brief with links"],"Google Scholar","https://scholar.google.com/"],
+["Data analysis",10,["Clean a messy spreadsheet","Recalculate one AI result by hand","Turn a finding into one clear chart"],"pandas getting started","https://pandas.pydata.org/docs/getting_started/"],
+["Security",11,["Try a prompt injection on your own app","Separate trusted from untrusted input","Require a person for risky actions"],"OWASP GenAI Security","https://genai.owasp.org/"],
+["Measuring quality",13,["Define what a good answer means","Build a graded set of fifty cases","Run it before each release"],"Claude documentation","https://platform.claude.com/docs"]]]];
+const P={"Everything":null,"New to AI":["0.0","0.2","0.3","1.0","0.1","1.1","9.0"],"Developer":["1.2","2.1","2.2","2.3","3.1","3.2","3.3","8.2","9.2","9.3"],"Creator":["1.0","4.0","4.1","4.3","5.0","5.1","5.2","6.1","6.2"],"IT career":["0.2","0.3","1.0","2.1","3.0","2.3","8.0","8.2","9.1","9.2"],"At work":["0.2","0.3","1.0","1.1","3.0","6.0","9.0","9.1","9.2"]};
+const C=['#e8743b','#f0a06b','#f4c677','#9ccf9a','#5fc0b4','#62b5dc','#7d9ff0','#ab97ee','#d98fd0','#ee8791'];
+const KW=['TOKENS · MODELS · FACTS','CONTEXT · JSON · EXAMPLES','GIT · APPS · TESTS','MCP · TOOLS · N8N','COMFYUI · STYLE · EDITS','SHOTS · CUTS · MOTION','VOICE · STEMS · SPEECH','BLENDER · GODOT · MESH','OLLAMA · LORA · RAG','DATA · SECURITY · EVALS'];
+D.forEach((d,i)=>d[1]=C[i]);
+const $=i=>document.getElementById(i),KEY='ai-skill-wheel',N=D.length,W=Math.PI*2/N,esc=t=>t.replace(/&/g,'&amp;');
+let s={done:{},b:0,path:'Everything'};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o){s.done=o.done||{};if(D[o.b])s.b=o.b;if(o.path in P)s.path=o.path;s.motion=o.motion}}catch{}
+let still=s.motion!=null?!s.motion:matchMedia('(prefers-reduced-motion:reduce)').matches;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const n=(b,k)=>[0,1,2].filter(i=>s.done[`${b}.${k}.${i}`]).length;
+const steps=b=>D[b][3].reduce((x,_,k)=>x+n(b,k),0),hrs=b=>D[b][3].reduce((x,k)=>x+k[1],0);
+const total=()=>D.reduce((a,_,b)=>a+steps(b),0);
+let open=false,hover=-1;
+
+// ---------- wheel ----------
+const cv=$('cv'),g=cv.getContext('2d'),stage=$('stage');
+const sp=[];D.forEach((d,b)=>d[3].forEach((k,i)=>sp.push({b,i,h:k[1],off:(i-1.5)*W*.19,lit:n(b,i)/3,dim:1,ph:Math.random()*9,v:.55+Math.random()*.5})));
+const hov=D.map(()=>0),dots=Array.from({length:240},(_,i)=>{const y=1-2*(i+.5)/240,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+const order=dots.map((_,i)=>i*97%240);
+let w=0,h=0,cx=null,cy=0,R=0,rot=0,rotT=0,parts=[],rings=[],mx=0,my=0,px=0,py=0,last=performance.now(),el=still?99:0,fill=total()/120,core=0;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>1-(1-cl(x))**3,I=(a,d)=>ease((el-a)/d),wide=()=>innerWidth>1100;
+const target=()=>{const W0=wide()&&open?w-424:w,big=wide();return{x:W0/2+(big&&!open?cl((1440-w)*.25,0,80):0),y:h/2,r:big?Math.max(140,Math.min(h*.315,W0/2-175)):Math.max(80,Math.min(h/2-58,w/2-90))}};
+function size(){w=stage.clientWidth;h=stage.clientHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;if(cx==null||!wide()){const t=target();cx=t.x;cy=t.y;R=t.r}if(still)frame(performance.now())}
+const dpr=()=>cv.width/Math.max(1,w);
+function arcText(txt,a,r,al){
+ const m=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI),low=m>Math.PI/2+.01&&m<Math.PI*1.5-.01,z=dpr(),dir=low?-1:1,rr=low?r+7:r,st=6.3/rr;
+ g.fillStyle='#8fa0bd';g.globalAlpha=al;
+ for(let i=0;i<txt.length;i++){const t=a+dir*(i-(txt.length-1)/2)*st,q=low?t+Math.PI:t;g.setTransform(z*Math.cos(q),z*Math.sin(q),-z*Math.sin(q),z*Math.cos(q),z*(cx+px+rr*Math.sin(t)),z*(cy+py-rr*Math.cos(t)));g.fillText(txt[i],0,0)}
+ g.setTransform(z,0,0,z,0,0)}
+function frame(now){
+ const dt=still?1:cl((now-last)/1000||0,0,.4);last=now;el+=dt;const T=still?0:now/1000,k=x=>still?1:1-Math.exp(-dt*x),t=target(),z=dpr();
+ cx+=(t.x-cx)*k(5);cy+=(t.y-cy)*k(5);R+=(t.r-R)*k(5);rot+=(rotT-rot)*k(4);px+=((still?0:mx)*9-px)*k(4);py+=((still?0:my)*9-py)*k(4);fill+=(total()/120-fill)*k(3);core*=1-k(3);
+ g.setTransform(z,0,0,z,0,0);g.clearRect(0,0,w,h);const X=cx+px,Y=cy+py;
+ // outer ring sweeps in, with a small marker that keeps circling
+ g.lineWidth=1;g.strokeStyle='#40567f';g.globalAlpha=1;g.beginPath();g.arc(X,Y,R,-Math.PI/2,-Math.PI/2+Math.PI*2*I(.2,1.6));g.stroke();
+ if(!still){const a=T*.22;for(let i=0;i<26;i++){g.globalAlpha=.75*(1-i/26)*I(1.4,1);g.strokeStyle='#e8743b';g.lineWidth=1.6;g.beginPath();g.arc(X,Y,R,a-(i+1)*.013,a-i*.013);g.stroke()}}
+ if(wide()){g.font='500 9.5px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='alphabetic';D.forEach((_,b)=>arcText(KW[b],b*W+W/2+rot,R+8,I(1+b*.06,.8)*(open&&b!=s.b?.45:1)))}
+ // core: a turning globe of dots that turns red as steps are finished
+ const cr=R*.19*(1+core*.18+(still?0:Math.sin(T*1.6)*.025)),ca=Math.cos(T*.35),sa=Math.sin(T*.35),lit=fill*240,ci=I(0,1.2);
+ dots.forEach(([x,y,q],i)=>{const x1=x*ca+q*sa,z1=q*ca-x*sa,y1=y*.94-z1*.34,z2=z1*.94+y*.34,e=1+(1-ci)*2.5,on=order[i]<lit;g.globalAlpha=(on?.45+.5*(z2+1)/2:.12+.6*(z2+1)/2)*ci;g.fillStyle=on?'#e8743b':'#dfe6f2';g.beginPath();g.arc(X+x1*cr*e,Y+y1*cr*e,(on?1.5:1)+.5*z2,0,7);g.fill()});
+ D.forEach((_,b)=>hov[b]+=((b==hover||(open&&b==s.b)?1:0)-hov[b])*k(9));const any=Math.max(...hov);
+ for(const o of sp){
+  const c=C[o.b],hv=hov[o.b],m=o.b*W+W/2+rot,a=m+o.off*(1+hv*.14),r0=R*.47,len=R*.43*o.h/16*(1+hv*.1),grow=I(.7+o.b*.07+o.i*.04,.9),P0=P[s.path];
+  o.dim+=((P0&&!P0.includes(o.b+'.'+o.i)?.2:1)-o.dim)*k(6);o.lit+=(n(o.b,o.i)/3-o.lit)*k(4);
+  const fade=o.dim*(1-(any-hv)*.45),sn=Math.sin(a),cs=-Math.cos(a),sm=Math.sin(m),cm=-Math.cos(m),B=[[R*.23*sm,R*.23*cm],[R*.36*sm,R*.36*cm],[R*.37*sn,R*.37*cs],[r0*sn*.98,r0*cs*.98]];
+  const rg=I(.4+o.b*.05,.8);
+  const at=u=>{const v=1-u;return[0,1].map(i=>v**3*B[0][i]+3*v*v*u*B[1][i]+3*v*u*u*B[2][i]+u**3*B[3][i])};
+  g.lineWidth=1;g.strokeStyle=hv>.3?c:'#6b80a6';g.globalAlpha=(.55+hv*.35)*fade*rg;g.beginPath();g.moveTo(X+B[0][0],Y+B[0][1]);g.bezierCurveTo(X+B[1][0],Y+B[1][1],X+B[2][0],Y+B[2][1],X+B[3][0],Y+B[3][1]);g.stroke();
+  // a pulse climbs the root (0..1), then ripples up the ticks (1..2.3)
+  const u=still?-1:((T*o.v*(1+hv)+o.ph)%5.2);
+  if(u>0&&u<1.12&&el>2)for(let i=0;i<9;i++){const q=u-i*.022;if(q<0||q>1)continue;const[x,y]=at(q);g.globalAlpha=(1-i/9)*fade;g.fillStyle=c;g.beginPath();g.arc(X+x,Y+y,2.3*(1-i/12),0,7);g.fill()}
+  const ct=Math.round(o.h*2),hw=R*.0155*(1+hv*.12);g.strokeStyle=c;
+  for(let j=0;j<ct*grow;j++){const f=(j+.5)/ct,wv=u>1&&el>2?Math.exp(-((((u-1)/1.2-f)*7)**2)):0,on=cl(o.lit*ct-j),r=r0+len*f,x=X+r*sn,y=Y+r*cs,q=hw*(1+wv*.45+on*.12);g.globalAlpha=cl((.42+on*.58+wv*.5+hv*.12)*fade);g.lineWidth=(R*.43/32)*(.42+on*.3);g.beginPath();g.moveTo(x+cs*q,y-sn*q);g.lineTo(x-cs*q,y+sn*q);g.stroke()}
+  o.tip=[X+(r0+len)*sn,Y+(r0+len)*cs]}
+ parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;g.globalAlpha=cl(p.l);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.4*p.l+.5,0,7);g.fill()}
+ rings=rings.filter(p=>(p.l-=dt)>0);for(const p of rings){g.globalAlpha=p.l*.7;g.strokeStyle=p.c;g.lineWidth=1.5;g.beginPath();g.arc(X,Y,R*(.2+.8*(1-p.l)),0,7);g.stroke()}
+ g.globalAlpha=1;
+ [...$('labels').children].forEach((e,b)=>{const a=b*W+W/2+rot,sn=Math.sin(a),cs=-Math.cos(a),r=R+(wide()?26:4)+hov[b]*5,al=I(1.3+b*.07,.7);let x=X+r*sn*(wide()?1.04:1),y=Y+r*cs;
+  const ax=(sn-1)*50;if(!wide()){const bw=e.offsetWidth;x=cl(x+ax/100*bw,2,w-bw-2)-ax/100*bw}
+  e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(${ax.toFixed(1)}%,${((cs-1)*50).toFixed(1)}%)`;e.style.textAlign=sn>.35?'left':sn<-.35?'right':'center';e.style.opacity=al*(1-(any-hov[b])*.4)});
+}
+let raf=0;const loop=t=>{frame(t);raf=still?0:requestAnimationFrame(loop)};
+const kick=()=>{if(still)requestAnimationFrame(frame);else if(!raf)raf=requestAnimationFrame(loop)};
+function burst(b,k){if(still)return;const o=sp.find(o=>o.b==b&&o.i==k);core=1;rings.push({l:1,c:C[b]});for(let i=0;i<26;i++){const a=Math.random()*6.3,v=30+Math.random()*130;parts.push({x:o.tip[0],y:o.tip[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.6,c:C[b]})}}
+const face=b=>{let t=Math.PI/2-(b*W+W/2);t+=Math.round((rot-t)/(2*Math.PI))*2*Math.PI;rotT=t};
+const hitAt=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-cx-px,y=e.clientY-r.top-cy-py,q=Math.hypot(x,y);if(q<R*.22||q>R*1.08)return null;const a=((Math.atan2(x,-y)-rot)%(2*Math.PI)+4*Math.PI)%(2*Math.PI),b=Math.floor(a/W)%N;return{b,k:cl(Math.round((a-b*W-W/2)/(W*.19)+1.5),0,3),x:e.clientX-r.left,y:e.clientY-r.top}};
+stage.onpointermove=e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;const p=e.target==cv&&hitAt(e),tip=$('tip');if(e.target==cv){hover=p?p.b:-1;cv.style.cursor=p?'pointer':''}
+ if(p&&e.pointerType=='mouse'){tip.textContent=`${D[p.b][3][p.k][0]}, ${n(p.b,p.k)} of 3`;tip.style.opacity=1;tip.style.left=cl(p.x+14,0,w-tip.offsetWidth-6)+'px';tip.style.top=p.y+18+'px'}else tip.style.opacity=0;if(still)kick()};
+stage.onpointerleave=()=>{hover=-1;$('tip').style.opacity=0;kick()};
+cv.onclick=e=>{const p=hitAt(e);if(p)go(p.b,p.k);else shut()};
+
+// ---------- interface ----------
+$('labels').innerHTML=D.map((d,b)=>`<button data-b="${b}">${esc(d[0])}<small></small></button>`).join('');
+$('labels').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.b)};
+$('labels').onpointerover=$('labels').onfocusin=e=>{const b=e.target.closest('button');if(b){hover=+b.dataset.b;kick()}};
+function nextStep(){const ids=P[s.path]||D.flatMap((d,b)=>d[3].map((_,k)=>b+'.'+k));for(const id of ids)for(let i=0;i<3;i++)if(!s.done[id+'.'+i]){const[b,k]=id.split('.').map(Number);return{b,k,i}}}
+function hud(){
+ $('tabs').innerHTML=Object.keys(P).map(p=>`<button aria-pressed="${p==s.path}" data-p="${p}">${p}</button>`).join('');
+ [...$('labels').children].forEach((e,b)=>{e.className=open&&b==s.b?'on':'';e.lastChild.textContent=`${steps(b)}/12 · ${hrs(b)} h`});
+ const x=nextStep();$('next').innerHTML=x?`<b>Next: ${D[x.b][3][x.k][2][x.i]}</b>${D[x.b][3][x.k][0]}`:'<b>Path complete</b>Every step here is done.';
+ const hd=sp.reduce((a,o)=>a+o.h*n(o.b,o.i)/3,0),sk=sp.filter(o=>n(o.b,o.i)==3).length;
+ $('stats').innerHTML=[['Steps',total()+' / 120'],['Skills',sk+' / 40'],['Hours',Math.round(hd)+' / '+sp.reduce((a,o)=>a+o.h,0)]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('motion').textContent=still?'Motion off':'Motion on';$('motion').setAttribute('aria-pressed',!still);document.body.classList.toggle('still',still);kick()}
+function panel(){
+ const q=$('q').value.trim().toLowerCase();
+ if(q){const f=D.flatMap((d,b)=>d[3].map((k,i)=>({d,b,k,i}))).filter(({d,k})=>[d[0],k[0],...k[2],k[3]].join(' ').toLowerCase().includes(q));
+  $('panel').innerHTML=`<h2>${f.length} ${f.length==1?'skill':'skills'} found</h2>`+(f.map(({d,b,k,i},j)=>`<button class="hit" style="--i:${Math.min(j,8)}" data-go="${b}.${i}">${k[0]}<small>${esc(d[0])}, ${n(b,i)} of 3 steps done</small></button>`).join('')||'<p>Try a broader word, such as image, code or data.</p>');return}
+ const d=D[s.b];
+ $('panel').innerHTML=`<div class="head"><h2>${esc(d[0])}</h2><div class="nav"><button id="prev" aria-label="Previous branch">←</button><button id="fwd" aria-label="Next branch">→</button></div></div><p id="blurb">${d[2]}</p>`+d[3].map((k,i)=>`<article id="s${i}" style="--c:${d[1]};--i:${i}"><div class="top"><h3>${k[0]}</h3><span>~${k[1]} h</span></div><div class="m"><div class="meter"></div><div class="meter fill" id="f${i}" style="width:${n(s.b,i)/3*100}%"></div></div>${k[2].map((t,j)=>{const id=`${s.b}.${i}.${j}`;return `<label><input type="checkbox" id="c${id}" data-id="${id}" ${s.done[id]?'checked':''}>${t}</label>`}).join('')}<a href="${k[4]}" target="_blank" rel="noopener">${k[3]} ↗</a></article>`).join('')}
+const show=()=>{open=true;document.body.classList.add('open')};
+const go=(b,k)=>{s.b=(b+N)%N;$('q').value='';show();face(s.b);save();hud();panel();$('scroll').scrollTop=0;if(k)$('scroll').scrollTop=$('s'+k).offsetTop-$('scroll').offsetTop-8};
+const shut=()=>{if(!open)return;open=false;hover=-1;document.body.classList.remove('open');rotT=Math.round(rot/(2*Math.PI))*2*Math.PI;hud();$('labels').children[s.b].focus({preventScroll:true})};
+$('close').onclick=shut;
+$('tabs').onclick=e=>{const p=e.target.dataset.p;if(p){s.path=p;save();hud();$('tabs').querySelector(`[data-p="${p}"]`).focus()}};
+$('next').onclick=()=>{const x=nextStep();if(x)go(x.b,x.k)};
+const find=()=>{show();hud();panel();$('q').focus({preventScroll:true})};$('find').onclick=find;
+$('motion').onclick=()=>{still=!still;s.motion=!still;save();if(!still){el=0;last=performance.now()}hud()};
+addEventListener('keydown',e=>{if(e.key=='/'&&e.target.id!='q'){e.preventDefault();find()}else if(e.key=='Escape')shut();else if(open&&!/INPUT/.test(e.target.tagName)&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();go(s.b+(e.key=='ArrowRight'?1:-1))}});
+$('q').oninput=panel;
+$('panel').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.go)go(...t.dataset.go.split('.').map(Number));else{const id=t.id;go(s.b+(id=='fwd'?1:-1));$(id).focus()}};
+$('panel').onchange=e=>{const id=e.target.dataset.id;if(!id)return;const[b,k]=id.split('.').map(Number);if(e.target.checked){s.done[id]=1;burst(b,k)}else delete s.done[id];save();$('f'+k).style.width=n(b,k)/3*100+'%';hud()};
+let timer;$('reset').onclick=()=>{const b=$('reset');clearTimeout(timer);if(b.dataset.sure){delete b.dataset.sure;b.textContent='Reset progress';s.done={};save();hud();panel()}else{b.dataset.sure=1;b.textContent='Clear every step?';timer=setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset progress'},4000)}};
+$('copy').onclick=async()=>{const b=$('copy'),txt=`AI skill wheel: ${total()} of 120 steps\n`+D.map((d,i)=>`${d[0]}: ${steps(i)}/12`).join('\n')+'\nCode: W1-'+(Object.keys(s.done).join('_')||'0');try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent='Copy my progress',2000)};
+$('restore').onclick=()=>{$('rf').hidden=!$('rf').hidden;$('msg').textContent='';if(!$('rf').hidden)$('code').focus()};
+$('rf').onsubmit=e=>{e.preventDefault();const m=$('code').value.match(/W1-([\d._]+)/),ids=m?m[1].split('_').filter(i=>/^\d\.[0-3]\.[0-2]$/.test(i)):[];if(!ids.length){$('msg').textContent='No progress code found. Paste the whole text you copied.';return}s.done=Object.fromEntries(ids.map(i=>[i,1]));save();$('code').value='';$('msg').textContent=`Restored ${ids.length} steps.`;hud();panel()};
+panel();hud();size();const ro=new ResizeObserver(size);ro.observe(stage);
+}</script></body></html>
